@@ -1,0 +1,16 @@
+/// Initial Adler-32 state. A checksum returned by update can be used as the next state.
+pub fn initial() -> u32
+    ensures result == 1;
+
+/// Extend a packed checksum by all input bytes. The two residues occupy the
+/// low and high 16 bits, respectively.
+pub fn update(checksum: u32, input: &[u8]) -> u32
+    ensures result as int % 65536 < 65521
+    ensures result as int / 65536 < 65521
+    ensures input.len() == 0
+        ==> result
+            == (checksum as int % 65536) % 65521 + 65536 * ((checksum as int / 65536) % 65521);
+
+/// Compute the RFC 1950 Adler-32 checksum of an entire byte slice.
+pub fn adler32(input: &[u8]) -> u32
+    ensures input.len() == 0 ==> result == 1;
